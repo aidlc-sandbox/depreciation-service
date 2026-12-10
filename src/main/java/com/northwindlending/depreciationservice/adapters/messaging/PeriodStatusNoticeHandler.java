@@ -1,6 +1,5 @@
 package com.northwindlending.depreciationservice.adapters.messaging;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.northwindlending.depreciationservice.application.RecordPeriodStatus;
 import com.northwindlending.depreciationservice.domain.PeriodStatus;
 import com.northwindlending.devkit.eventenvelope.EventEnvelope;
@@ -23,17 +22,11 @@ public class PeriodStatusNoticeHandler {
     private static final Logger LOG = Logger.getLogger(PeriodStatusNoticeHandler.class);
 
     /**
-     * The body of the notice, as the AsyncAPI Contract names its fields. The aliases are the names the Fiscal
-     * Calendar's integration specification gives the same fields; other fields are ignored (INT-015).
+     * The body of the notice, as the AsyncAPI Contract names its fields (the Fiscal Calendar's integration
+     * specification). It carries the status of one period, never its dates (DEP-AD-004); other fields, such as
+     * {@code oldStatus} and {@code changedAt}, are ignored (INT-015).
      */
-    // Assumption Q1: the Contract names the fields `period` and `status`, the Fiscal Calendar's integration
-    // specification `periodNumber` and `newStatus`. Both are read, so the notice of the real producer and the one of
-    // the Contract are processed alike, until the Contract is corrected.
-    public record PeriodStatusChanged(
-            String legalEntityId,
-            int fiscalYear,
-            @JsonAlias("periodNumber") int period,
-            @JsonAlias("newStatus") String status) {}
+    public record PeriodStatusChanged(String legalEntityId, int fiscalYear, int periodNumber, String newStatus) {}
 
     private final EventEnvelopeCodec codec = new EventEnvelopeCodec();
     private final RecordPeriodStatus recordPeriodStatus;
@@ -55,8 +48,8 @@ public class PeriodStatusNoticeHandler {
                 notice.eventId(),
                 body.legalEntityId(),
                 body.fiscalYear(),
-                body.period(),
-                PeriodStatus.valueOf(body.status()),
+                body.periodNumber(),
+                PeriodStatus.valueOf(body.newStatus()),
                 notice.occurredAt(),
                 notice.correlationId());
     }
