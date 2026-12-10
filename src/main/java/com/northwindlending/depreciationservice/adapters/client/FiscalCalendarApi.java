@@ -6,6 +6,7 @@ import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import java.time.LocalDate;
 import java.util.List;
@@ -28,6 +29,18 @@ public interface FiscalCalendarApi {
             @PathParam("fiscalYear") int fiscalYear,
             @HeaderParam("X-Correlation-Id") String correlationId);
 
+    /**
+     * The periods of a legal entity that have one of the statuses, over every generated fiscal year, period 13 included
+     * (`fiscal-calendar` integration specification 3.2, "periods by status").
+     */
+    @GET
+    @Path("/{legalEntityId}/fiscal-periods")
+    @Produces(MediaType.APPLICATION_JSON)
+    PeriodsResponse periodsByStatus(
+            @PathParam("legalEntityId") String legalEntityId,
+            @QueryParam("status") List<String> statuses,
+            @HeaderParam("X-Correlation-Id") String correlationId);
+
     /** The read-only token of the service for the calendar, injected from a Kubernetes secret (SEC-002, SEC-008). */
     // Assumption Q3: the token is read from configuration (a secret), not obtained by the client-credentials flow,
     // which needs an OIDC client extension and an identity provider the Standards leave to the platform.
@@ -40,6 +53,12 @@ public interface FiscalCalendarApi {
 
     /** The fiscal year as the calendar answers it; fields the service does not need are ignored. */
     record FiscalYearResponse(String legalEntityId, int fiscalYear, List<PeriodResponse> periods) {}
+
+    /** The periods of a query by status. */
+    record PeriodsResponse(List<PeriodByStatus> items) {}
+
+    /** One period of a query by status; fields the service does not need are ignored. */
+    record PeriodByStatus(int fiscalYear, int periodNumber, LocalDate startDate, LocalDate endDate, String status) {}
 
     /** One period of the fiscal year as the calendar answers it. */
     record PeriodResponse(

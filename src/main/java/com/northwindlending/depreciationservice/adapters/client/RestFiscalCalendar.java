@@ -7,6 +7,8 @@ import com.northwindlending.depreciationservice.domain.PeriodStatus;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
@@ -36,6 +38,29 @@ public class RestFiscalCalendar implements FiscalCalendar {
     public Optional<FiscalYear> fiscalYear(String legalEntityId, int year, String correlationId) {
         try {
             return Optional.of(toDomain(api.fiscalYear(legalEntityId, year, correlationId)));
+        } catch (WebApplicationException e) {
+            if (e.getResponse().getStatus() == NOT_FOUND) {
+                return Optional.empty();
+            }
+            throw new FiscalCalendarUnavailableException("The Fiscal Calendar answered an error", e);
+        } catch (ProcessingException e) {
+            throw new FiscalCalendarUnavailableException("The Fiscal Calendar could not be reached", e);
+        }
+    }
+
+    @Override
+    @Timeout(2000)
+    @Retry(maxRetries = 2, delay = 200, jitter = 100, retryOn = FiscalCalendarUnavailableException.class)
+    @CircuitBreaker
+    public Optional<LocalDate> earliestOpenPeriodStart(String legalEntityId, String correlationId) {
+        try {
+            // Assumption Q1: "open" in DEP-BR-033 is a period that still accepts postings, so a period in closing
+            // counts
+            // (DEP-BR-038); the calendar is asked, since the read model holds only the years loaded so far.
+            return api.periodsByStatus(legalEntityId, List.of("OPEN", "CLOSING"), correlationId).items().stream()
+                    .filter(period -> period.periodNumber() != FiscalPeriod.ADJUSTMENT_PERIOD)
+                    .map(FiscalCalendarApi.PeriodByStatus::startDate)
+                    .min(Comparator.naturalOrder());
         } catch (WebApplicationException e) {
             if (e.getResponse().getStatus() == NOT_FOUND) {
                 return Optional.empty();
