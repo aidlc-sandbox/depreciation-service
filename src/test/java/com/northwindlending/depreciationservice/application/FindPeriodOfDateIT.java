@@ -44,9 +44,24 @@ class FindPeriodOfDateIT {
     void resolvesThePeriodThatContainsACalendarDate_DEP_BR_037_DEP_BR_123() {
         storeYearWithPeriod13(2031);
 
-        assertEquals(3, findPeriodOfDate.find("LE01", LocalDate.of(2031, 3, 15)).orElseThrow().number());
-        assertEquals(3, findPeriodOfDate.find("LE01", LocalDate.of(2031, 3, 31)).orElseThrow().number());
-        assertEquals(4, findPeriodOfDate.find("LE01", LocalDate.of(2031, 4, 1)).orElseThrow().number());
+        assertEquals(
+                3,
+                findPeriodOfDate
+                        .find("LE01", LocalDate.of(2031, 3, 15))
+                        .orElseThrow()
+                        .number());
+        assertEquals(
+                3,
+                findPeriodOfDate
+                        .find("LE01", LocalDate.of(2031, 3, 31))
+                        .orElseThrow()
+                        .number());
+        assertEquals(
+                4,
+                findPeriodOfDate
+                        .find("LE01", LocalDate.of(2031, 4, 1))
+                        .orElseThrow()
+                        .number());
     }
 
     @Test
@@ -55,7 +70,12 @@ class FindPeriodOfDateIT {
     void resolvesTheLastDayOfTheYearToPeriod12_DEP_BR_037() {
         storeYearWithPeriod13(2032);
 
-        assertEquals(12, findPeriodOfDate.find("LE01", LocalDate.of(2032, 12, 31)).orElseThrow().number());
+        assertEquals(
+                12,
+                findPeriodOfDate
+                        .find("LE01", LocalDate.of(2032, 12, 31))
+                        .orElseThrow()
+                        .number());
     }
 
     @Test

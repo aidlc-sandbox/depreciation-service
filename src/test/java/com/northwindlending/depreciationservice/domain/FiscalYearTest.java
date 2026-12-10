@@ -56,8 +56,7 @@ class FiscalYearTest {
         List<FiscalPeriod> periods = months(2024, PeriodStatus.OPEN);
         periods.set(
                 2,
-                FiscalPeriod.of(
-                        LE01, 2024, 3, LocalDate.of(2024, 3, 2), LocalDate.of(2024, 3, 31), PeriodStatus.OPEN));
+                FiscalPeriod.of(LE01, 2024, 3, LocalDate.of(2024, 3, 2), LocalDate.of(2024, 3, 31), PeriodStatus.OPEN));
 
         assertThrows(InvalidFiscalYearException.class, () -> new FiscalYear(LE01, 2024, periods));
     }
@@ -68,8 +67,7 @@ class FiscalYearTest {
         List<FiscalPeriod> periods = months(2024, PeriodStatus.OPEN);
         periods.set(
                 1,
-                FiscalPeriod.of(
-                        LE01, 2024, 2, LocalDate.of(2024, 2, 1), LocalDate.of(2024, 3, 1), PeriodStatus.OPEN));
+                FiscalPeriod.of(LE01, 2024, 2, LocalDate.of(2024, 2, 1), LocalDate.of(2024, 3, 1), PeriodStatus.OPEN));
 
         assertThrows(InvalidFiscalYearException.class, () -> new FiscalYear(LE01, 2024, periods));
     }
@@ -120,8 +118,7 @@ class FiscalYearTest {
         assertEquals(3, year.periodOf(LocalDate.of(2024, 3, 15)).orElseThrow().number());
         assertEquals(3, year.periodOf(LocalDate.of(2024, 3, 31)).orElseThrow().number());
         assertEquals(4, year.periodOf(LocalDate.of(2024, 4, 1)).orElseThrow().number());
-        assertEquals(
-                LocalDate.of(2024, 3, 1), year.periods().get(2).startDate().orElseThrow());
+        assertEquals(LocalDate.of(2024, 3, 1), year.periods().get(2).startDate().orElseThrow());
         assertEquals(LocalDate.of(2024, 3, 31), year.periods().get(2).endDate());
     }
 

@@ -24,7 +24,8 @@ public class ConstraintViolationMapper implements ExceptionMapper<ConstraintViol
     @Override
     public Response toResponse(ConstraintViolationException exception) {
         List<FieldError> errors = exception.getConstraintViolations().stream()
-                .sorted(Comparator.comparing(violation -> violation.getPropertyPath().toString()))
+                .sorted(Comparator.comparing(
+                        violation -> violation.getPropertyPath().toString()))
                 .map(ConstraintViolationMapper::fieldErrorOf)
                 .toList();
         Problem problem = Problem.validation("The request is not valid.", errors)

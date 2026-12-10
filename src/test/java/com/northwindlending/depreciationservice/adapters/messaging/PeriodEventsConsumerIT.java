@@ -125,8 +125,8 @@ class PeriodEventsConsumerIT {
                 companion.consumeStrings().withOffsetReset("earliest").fromTopics(DEAD_LETTER_TOPIC)) {
             publish(poison);
 
-            ConsumerRecord<String, String> record = records.awaitNextRecord(Duration.ofSeconds(60))
-                    .getLastRecord();
+            ConsumerRecord<String, String> record =
+                    records.awaitNextRecord(Duration.ofSeconds(60)).getLastRecord();
             assertEquals(poison, record.value());
         }
     }

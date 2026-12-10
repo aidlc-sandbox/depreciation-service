@@ -53,7 +53,8 @@ class RecordPeriodStatusIT {
 
         assertEquals(PeriodStatus.CLOSED, stored(2026, 9).status());
         assertEquals(
-                Optional.of(Instant.parse("2026-06-03T07:30:00Z")), stored(2026, 9).statusChangedAt());
+                Optional.of(Instant.parse("2026-06-03T07:30:00Z")),
+                stored(2026, 9).statusChangedAt());
     }
 
     @Test
