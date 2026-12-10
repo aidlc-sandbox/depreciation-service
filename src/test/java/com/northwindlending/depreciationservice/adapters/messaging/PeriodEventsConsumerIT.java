@@ -33,12 +33,12 @@ class PeriodEventsConsumerIT {
     @InjectKafkaCompanion
     KafkaCompanion companion;
 
-    /** A notice with the payload fields the Contract names. */
+    /** A notice with only the payload fields the Contract requires. */
     private static String contractNotice(UUID eventId, int fiscalYear, int period, String status) {
         return envelope(
                 eventId,
-                "{\"legalEntityId\":\"LE01\",\"fiscalYear\":" + fiscalYear + ",\"period\":" + period
-                        + ",\"previousStatus\":\"OPEN\",\"status\":\"" + status + "\"}");
+                "{\"legalEntityId\":\"LE01\",\"fiscalYear\":" + fiscalYear + ",\"periodNumber\":" + period
+                        + ",\"newStatus\":\"" + status + "\"}");
     }
 
     /** A notice with the payload of the example of the Fiscal Calendar's integration specification. */
@@ -108,8 +108,8 @@ class PeriodEventsConsumerIT {
 
     @Test
     @DisplayName(
-            "onFiscalPeriodStatusChanged reads a notice with the field names of the Fiscal Calendar's integration specification")
-    void onFiscalPeriodStatusChangedReadsTheFieldNamesOfTheCalendarSpecification() {
+            "onFiscalPeriodStatusChanged reads a notice with the optional fields of the Contract and ignores unknown fields")
+    void onFiscalPeriodStatusChangedReadsTheOptionalFieldsAndIgnoresUnknownFields() {
         assertEquals("OPEN", statusOfPeriod(2027, 7));
 
         publish(calendarNotice(UUID.randomUUID(), 2027, 7, "CLOSING"));
