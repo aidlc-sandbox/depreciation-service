@@ -34,6 +34,12 @@ public interface CategoryParametersRepository {
     /** The approved version of the legal entity and category that is valid from the date. */
     Optional<CategoryParametersVersion> findApproved(String legalEntityId, String categoryCode, LocalDate validFrom);
 
+    /**
+     * The approved version of the legal entity and category in force on the day: the one with the latest valid-from date
+     * that is not after it (DEP-BR-033).
+     */
+    Optional<CategoryParametersVersion> findInForce(String legalEntityId, String categoryCode, LocalDate day);
+
     /** The versions of a legal entity, by category and number, filtered by category and state when given. */
     VersionPage page(
             String legalEntityId, Optional<String> categoryCode, Optional<VersionState> state, int page, int size);

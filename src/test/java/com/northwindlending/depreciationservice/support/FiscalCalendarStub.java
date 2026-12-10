@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * operation "Get a fiscal year with its periods" with the payload of its example, and its {@code 404}. Fiscal years
  * 2024 (periods 3 closed, 4 in closing, the rest open) and 2025 to 2027 (all open) have twelve months; 2026 and 2027
  * also have period 13, whose start date the calendar sets to its end date. Legal entity LE03 has closed its periods 1
- * to 4 of 2024, so its earliest open period starts on 2024-05-01. The operation "Find the period containing a date, or
+ * to 4 of 2024, so its earliest open period starts on 2024-05-01; so has LE12. The operation "Find the period containing a date, or
  * periods by status" answers the {@code status} queries over the four years.
  */
 public final class FiscalCalendarStub {
@@ -28,8 +28,8 @@ public final class FiscalCalendarStub {
     private static final List<Integer> WITH_PERIOD_13 = List.of(2026, 2027);
     private static final List<Integer> YEARS = List.of(2024, 2025, 2026, 2027);
     private static final List<String> LEGAL_ENTITIES =
-            List.of("LE01", "LE02", "LE03", "LE04", "LE05", "LE06", "LE07", "LE08", "LE09", "LE10", "LE11");
-    private static final String CLOSED_THROUGH_APRIL_2024 = "LE03";
+            List.of("LE01", "LE02", "LE03", "LE04", "LE05", "LE06", "LE07", "LE08", "LE09", "LE10", "LE11", "LE12");
+    private static final List<String> CLOSED_THROUGH_APRIL_2024 = List.of("LE03", "LE12");
     private static final Pattern PERIODS_BY_STATUS = Pattern.compile("/v1/legal-entities/(LE\\d\\d)/fiscal-periods");
 
     private final HttpServer server;
@@ -113,7 +113,7 @@ public final class FiscalCalendarStub {
     }
 
     private static String status(String legalEntityId, int year, int month) {
-        if (CLOSED_THROUGH_APRIL_2024.equals(legalEntityId) && year == 2024 && month <= 4) {
+        if (CLOSED_THROUGH_APRIL_2024.contains(legalEntityId) && year == 2024 && month <= 4) {
             return "CLOSED";
         }
         return STATUSES.getOrDefault(year, Map.of()).getOrDefault(month, "OPEN");

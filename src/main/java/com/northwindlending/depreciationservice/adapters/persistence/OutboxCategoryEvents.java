@@ -2,6 +2,7 @@ package com.northwindlending.depreciationservice.adapters.persistence;
 
 import com.northwindlending.depreciationservice.application.CategoryEvents;
 import com.northwindlending.depreciationservice.application.Percentages;
+import com.northwindlending.depreciationservice.domain.AccountMappingVersion;
 import com.northwindlending.depreciationservice.domain.CategoryParameters;
 import com.northwindlending.depreciationservice.domain.CategoryParametersVersion;
 import com.northwindlending.devkit.eventenvelope.EventEnvelope;
@@ -24,7 +25,18 @@ public class OutboxCategoryEvents implements CategoryEvents {
     public static final String TOPIC = "depreciation.category-events.v1";
 
     private static final String APPROVED = "CategoryParametersApproved";
+    private static final String MAPPING_APPROVED = "AccountMappingApproved";
     private static final int PAYLOAD_VERSION = 1;
+
+    /** The payload of {@code AccountMappingApproved} (DEP-18.3): the period is written {@code YYYY-Pnn}. */
+    public record MappingApprovedPayload(
+            String legalEntityId,
+            String categoryCode,
+            int version,
+            String validFromPeriod,
+            String depreciationExpenseAccount,
+            String accumulatedDepreciationAccount,
+            String disposalClearingAccount) {}
 
     /** The payload of {@code CategoryParametersApproved} (DEP-18.3); the percentages are decimal strings. */
     public record ApprovedPayload(
@@ -65,15 +77,31 @@ public class OutboxCategoryEvents implements CategoryEvents {
                 parameters.decliningBalanceRate().map(Percentages::text).orElse(null),
                 Percentages.text(parameters.residualValuePercentage()),
                 parameters.lowValueEligible());
+        write(APPROVED, payload, version.legalEntityId() + "." + version.categoryCode(), correlationId);
+    }
+
+    @Override
+    public void accountMappingApproved(AccountMappingVersion version, String correlationId) {
+        MappingApprovedPayload payload = new MappingApprovedPayload(
+                version.legalEntityId(),
+                version.categoryCode(),
+                version.number(),
+                version.validFrom().toString(),
+                version.accounts().depreciationExpense(),
+                version.accounts().accumulatedDepreciation(),
+                version.accounts().disposalClearing());
+        write(MAPPING_APPROVED, payload, version.legalEntityId() + "." + version.categoryCode(), correlationId);
+    }
+
+    private <T> void write(String type, T payload, String key, String correlationId) {
         // The envelope takes its time from the injected clock: the event occurred when the approval was recorded.
-        EventEnvelope<ApprovedPayload> envelope =
-                EventEnvelope.create(APPROVED, PAYLOAD_VERSION, correlationId, source, payload, clock);
+        EventEnvelope<T> envelope = EventEnvelope.create(type, PAYLOAD_VERSION, correlationId, source, payload, clock);
         entityManager
                 .createNativeQuery("INSERT INTO outbox_event (event_id, topic, message_key, message, created_at)"
                         + " VALUES (?1, ?2, ?3, ?4, ?5)")
                 .setParameter(1, envelope.eventId())
                 .setParameter(2, TOPIC)
-                .setParameter(3, version.legalEntityId() + "." + version.categoryCode())
+                .setParameter(3, key)
                 .setParameter(4, codec.toJson(envelope))
                 .setParameter(5, envelope.occurredAt())
                 .executeUpdate();

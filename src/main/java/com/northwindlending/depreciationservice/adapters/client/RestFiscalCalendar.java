@@ -3,6 +3,7 @@ package com.northwindlending.depreciationservice.adapters.client;
 import com.northwindlending.depreciationservice.application.FiscalCalendar;
 import com.northwindlending.depreciationservice.domain.FiscalPeriod;
 import com.northwindlending.depreciationservice.domain.FiscalYear;
+import com.northwindlending.depreciationservice.domain.PeriodRef;
 import com.northwindlending.depreciationservice.domain.PeriodStatus;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.ProcessingException;
@@ -60,6 +61,27 @@ public class RestFiscalCalendar implements FiscalCalendar {
             return api.periodsByStatus(legalEntityId, List.of("OPEN", "CLOSING"), correlationId).items().stream()
                     .filter(period -> period.periodNumber() != FiscalPeriod.ADJUSTMENT_PERIOD)
                     .map(FiscalCalendarApi.PeriodByStatus::startDate)
+                    .min(Comparator.naturalOrder());
+        } catch (WebApplicationException e) {
+            if (e.getResponse().getStatus() == NOT_FOUND) {
+                return Optional.empty();
+            }
+            throw new FiscalCalendarUnavailableException("The Fiscal Calendar answered an error", e);
+        } catch (ProcessingException e) {
+            throw new FiscalCalendarUnavailableException("The Fiscal Calendar could not be reached", e);
+        }
+    }
+
+    @Override
+    @Timeout(2000)
+    @Retry(maxRetries = 2, delay = 200, jitter = 100, retryOn = FiscalCalendarUnavailableException.class)
+    @CircuitBreaker
+    public Optional<PeriodRef> earliestOpenPeriod(String legalEntityId, String correlationId) {
+        try {
+            // The same reading of "open" as for the parameters (Assumption Q1 above); a period 13 counts, since a
+            // mapping is valid from a period, not from a date.
+            return api.periodsByStatus(legalEntityId, List.of("OPEN", "CLOSING"), correlationId).items().stream()
+                    .map(period -> new PeriodRef(period.fiscalYear(), period.periodNumber()))
                     .min(Comparator.naturalOrder());
         } catch (WebApplicationException e) {
             if (e.getResponse().getStatus() == NOT_FOUND) {
