@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.northwindlending.depreciationservice.domain.DomainException;
 import com.northwindlending.depreciationservice.domain.InvalidValueException;
+import com.northwindlending.depreciationservice.domain.LegalEntityNotAuthorisedException;
 import com.northwindlending.depreciationservice.domain.NotFoundException;
 import com.northwindlending.devkit.errormodel.FieldError;
 import com.northwindlending.devkit.errormodel.Problem;
@@ -64,6 +65,16 @@ class DomainExceptionMapperTest {
 
         assertEquals(400, problem.status());
         assertEquals(List.of(error), problem.errors());
+    }
+
+    @Test
+    void shouldAnswer403WithTheErrorCodeWhenAccessIsDenied_DEP_BR_002() {
+        Problem problem = DomainExceptionMapper.problemOf(new LegalEntityNotAuthorisedException("LE02"));
+
+        assertEquals(403, problem.status());
+        assertEquals(
+                "https://problems.northwind-lending.example/legal-entity-not-authorised",
+                problem.type().toString());
     }
 
     @Test
