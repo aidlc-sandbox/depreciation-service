@@ -1,6 +1,7 @@
 package com.northwindlending.depreciationservice.application;
 
 import com.northwindlending.depreciationservice.domain.FiscalYear;
+import com.northwindlending.depreciationservice.domain.PeriodRef;
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -21,4 +22,12 @@ public interface FiscalCalendar {
      * @param correlationId the identifier of the business operation, passed on to the calendar (INT-007)
      */
     Optional<LocalDate> earliestOpenPeriodStart(String legalEntityId, String correlationId);
+
+    /**
+     * The earliest period of the legal entity that still accepts postings, open or in closing (DEP-BR-038), over every
+     * fiscal year the calendar has generated, period 13 included; nothing when there is none.
+     *
+     * @param correlationId the identifier of the business operation, passed on to the calendar (INT-007)
+     */
+    Optional<PeriodRef> earliestOpenPeriod(String legalEntityId, String correlationId);
 }

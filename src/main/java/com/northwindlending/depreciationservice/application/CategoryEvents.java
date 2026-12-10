@@ -1,5 +1,6 @@
 package com.northwindlending.depreciationservice.application;
 
+import com.northwindlending.depreciationservice.domain.AccountMappingVersion;
 import com.northwindlending.depreciationservice.domain.CategoryParametersVersion;
 
 /**
@@ -10,4 +11,7 @@ public interface CategoryEvents {
 
     /** Records the event {@code CategoryParametersApproved} for the approved version. */
     void approved(CategoryParametersVersion version, String correlationId);
+
+    /** Records the event {@code AccountMappingApproved} for the approved version of the account mapping. */
+    void accountMappingApproved(AccountMappingVersion version, String correlationId);
 }

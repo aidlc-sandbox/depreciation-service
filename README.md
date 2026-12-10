@@ -56,8 +56,8 @@ extensions that the Standards ask for: `quarkus-smallrye-jwt` (SEC-001 to SEC-00
 relay that publishes the outbox table to Kafka (DEP-AD-006).
 
 Configuration read from the environment (DEL-012): `JWT_ISSUER` and `JWT_PUBLIC_KEY_LOCATION`
-(required in production), `FISCAL_CALENDAR_URL`, `ASSET_REGISTER_URL`, and the secrets
-`DEPRECIATION_FISCAL_CALENDAR_TOKEN` and `DEPRECIATION_ASSET_REGISTER_TOKEN`.
+(required in production), `FISCAL_CALENDAR_URL`, `ASSET_REGISTER_URL`, `LEDGER_POSTINGS_URL`, and the secrets
+`DEPRECIATION_FISCAL_CALENDAR_TOKEN`, `DEPRECIATION_ASSET_REGISTER_TOKEN` and `DEPRECIATION_LEDGER_POSTINGS_TOKEN`.
 
 ## Not in this build (sandbox)
 

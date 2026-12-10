@@ -78,6 +78,18 @@ public class JpaCategoryParametersRepository
     }
 
     @Override
+    public Optional<CategoryParametersVersion> findInForce(String legalEntityId, String categoryCode, LocalDate day) {
+        return find(
+                        "legalEntityId = ?1 and categoryCode = ?2 and validFrom <= ?3 and versionState = 'APPROVED'",
+                        Sort.by("validFrom", Sort.Direction.Descending),
+                        legalEntityId,
+                        categoryCode,
+                        day)
+                .firstResultOptional()
+                .map(CategoryParametersVersionEntity::toDomain);
+    }
+
+    @Override
     public VersionPage page(
             String legalEntityId, Optional<String> categoryCode, Optional<VersionState> state, int page, int size) {
         StringBuilder query = new StringBuilder("legalEntityId = ?1");
