@@ -17,14 +17,24 @@ public final class TestTokens {
     /** The role of an auditor (DEP-AD-007). */
     public static final String AUDITOR = "depreciation-auditor";
 
+    /** The technical role of the cut-over load (DEP-AD-012). */
+    public static final String MIGRATOR = "depreciation-migrator";
+
+    private static final String DEFAULT_SUBJECT = "user-4711";
+
     private TestTokens() {}
 
     /** A token for the audience of the service, with the roles in {@code groups} and the legal entities of the user. */
     public static String of(String role, String... legalEntities) {
+        return of(DEFAULT_SUBJECT, Set.of(role), legalEntities);
+    }
+
+    /** A token of the user with the given identifier (the subject), who may hold several roles. */
+    public static String of(String subject, Set<String> roles, String... legalEntities) {
         return Jwt.issuer(TestEnvironment.ISSUER)
                 .audience("depreciation-service")
-                .subject("user-4711")
-                .groups(Set.of(role))
+                .subject(subject)
+                .groups(roles)
                 .claim("legalEntities", List.of(legalEntities))
                 .expiresIn(Duration.ofMinutes(5))
                 .sign();

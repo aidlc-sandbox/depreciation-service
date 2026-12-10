@@ -17,5 +17,6 @@ configMapGenerator:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://postgresql:5432/depreciation-service
       - FISCAL_CALENDAR_URL=http://fiscal-calendar
+      - ASSET_REGISTER_URL=http://asset-register
     options:
       disableNameSuffixHash: true

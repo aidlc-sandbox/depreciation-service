@@ -3,6 +3,7 @@ package com.northwindlending.depreciationservice.adapters.rest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.northwindlending.depreciationservice.domain.DomainException;
+import com.northwindlending.depreciationservice.domain.FourEyesException;
 import com.northwindlending.depreciationservice.domain.InvalidValueException;
 import com.northwindlending.depreciationservice.domain.LegalEntityNotAuthorisedException;
 import com.northwindlending.depreciationservice.domain.NotFoundException;
@@ -74,6 +75,16 @@ class DomainExceptionMapperTest {
         assertEquals(403, problem.status());
         assertEquals(
                 "https://problems.northwind-lending.example/legal-entity-not-authorised",
+                problem.type().toString());
+    }
+
+    @Test
+    void shouldAnswer409WithTheRuleKindInTheTypeWhenTheStateOfTheObjectRefusesTheCommand_DEP_BR_003() {
+        Problem problem = DomainExceptionMapper.problemOf(new FourEyesException());
+
+        assertEquals(409, problem.status());
+        assertEquals(
+                "https://problems.northwind-lending.example/four-eyes",
                 problem.type().toString());
     }
 
