@@ -41,7 +41,8 @@ class FiscalPeriodResourceIT {
     }
 
     @Test
-    @DisplayName("listFiscalPeriods DEP-BR-036 answers twelve consecutive periods covering fiscal year 2024 (DEP-E01-S01 AC1)")
+    @DisplayName(
+            "listFiscalPeriods DEP-BR-036 answers twelve consecutive periods covering fiscal year 2024 (DEP-E01-S01 AC1)")
     void listFiscalPeriodsAnswersTwelvePeriodsCoveringTheYear_DEP_BR_036() {
         Response response = periodsOf("LE01", 2024);
 
@@ -57,7 +58,8 @@ class FiscalPeriodResourceIT {
     }
 
     @Test
-    @DisplayName("listFiscalPeriods DEP-BR-036 lists period 13 with the end date of period 12 and no start date (DEP-E01-S01 AC2)")
+    @DisplayName(
+            "listFiscalPeriods DEP-BR-036 lists period 13 with the end date of period 12 and no start date (DEP-E01-S01 AC2)")
     void listFiscalPeriodsListsPeriod13WithNoStartDate_DEP_BR_036() {
         periodsOf("LE01", 2026)
                 .then()
@@ -70,7 +72,8 @@ class FiscalPeriodResourceIT {
     }
 
     @Test
-    @DisplayName("listFiscalPeriods DEP-BR-037, DEP-BR-123 shows period 3 of 2024 as calendar dates without a time (DEP-E01-S01 AC3)")
+    @DisplayName(
+            "listFiscalPeriods DEP-BR-037, DEP-BR-123 shows period 3 of 2024 as calendar dates without a time (DEP-E01-S01 AC3)")
     void listFiscalPeriodsShowsDatesWithoutATime_DEP_BR_037_DEP_BR_123() {
         periodsOf("LE01", 2024)
                 .then()
@@ -81,7 +84,8 @@ class FiscalPeriodResourceIT {
     }
 
     @Test
-    @DisplayName("listFiscalPeriods DEP-BR-038 shows each period with its status: 3 closed, 4 in closing, 5 open (DEP-E01-S01 AC4)")
+    @DisplayName(
+            "listFiscalPeriods DEP-BR-038 shows each period with its status: 3 closed, 4 in closing, 5 open (DEP-E01-S01 AC4)")
     void listFiscalPeriodsShowsTheStatusOfEachPeriod_DEP_BR_038() {
         periodsOf("LE01", 2024)
                 .then()
@@ -92,7 +96,8 @@ class FiscalPeriodResourceIT {
     }
 
     @ParameterizedTest(
-            name = "listFiscalPeriods DEP-BR-001, DEP-BR-004, DEP-3.1 shows the periods to the role {0} (DEP-E01-S01 AC7)")
+            name =
+                    "listFiscalPeriods DEP-BR-001, DEP-BR-004, DEP-3.1 shows the periods to the role {0} (DEP-E01-S01 AC7)")
     @ValueSource(strings = {TestTokens.ACCOUNTANT, TestTokens.SUPERVISOR, TestTokens.AUDITOR})
     void listFiscalPeriodsShowsThePeriodsToEachRole_DEP_BR_001_DEP_BR_004(String role) {
         as(role, "LE01")
@@ -118,7 +123,8 @@ class FiscalPeriodResourceIT {
                 .contentType("application/problem+json");
     }
 
-    @ParameterizedTest(name = "DEP-BR-004, DEP-3.1 no user has a function to create or change a period: {0} is not allowed")
+    @ParameterizedTest(
+            name = "DEP-BR-004, DEP-3.1 no user has a function to create or change a period: {0} is not allowed")
     @ValueSource(strings = {"POST", "PUT", "PATCH", "DELETE"})
     void noOperationCreatesOrChangesAPeriod_DEP_BR_004(String method) {
         as(TestTokens.SUPERVISOR, "LE01")
@@ -131,7 +137,8 @@ class FiscalPeriodResourceIT {
     }
 
     @Test
-    @DisplayName("listFiscalPeriods DEP-BR-002 refuses a user of LE01 only who asks for LE02, and shows no period of LE02 (DEP-E01-S01 AC8)")
+    @DisplayName(
+            "listFiscalPeriods DEP-BR-002 refuses a user of LE01 only who asks for LE02, and shows no period of LE02 (DEP-E01-S01 AC8)")
     void listFiscalPeriodsRefusesALegalEntityTheUserIsNotAuthorisedFor_DEP_BR_002() {
         as(TestTokens.ACCOUNTANT, "LE01")
                 .queryParam("legalEntityId", "LE02")

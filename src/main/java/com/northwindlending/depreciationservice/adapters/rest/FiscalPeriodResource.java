@@ -73,8 +73,9 @@ public class FiscalPeriodResource {
             @QueryParam("legalEntityId") @NotNull @Pattern(regexp = "^LE[0-9]{2}$") String legalEntityId,
             @QueryParam("fiscalYear") @NotNull @Min(1900) @Max(9999) Integer fiscalYear,
             @HeaderParam(CORRELATION_ID) String correlationId) {
-        // Assumption Q7: the 401 of a missing or invalid token keeps the body Quarkus gives it (empty), and a calendar that
-        // cannot be reached answers 500: the Contract lists neither as a problem document, and no story asks for more.
+        // Assumption Q7: the 401 of a missing or invalid token keeps the body Quarkus gives it (empty), and a
+        // calendar that cannot be reached answers 500: the Contract lists neither as a problem document, and no story
+        // asks for more.
         String correlation = correlationId == null || correlationId.isBlank()
                 ? UUID.randomUUID().toString()
                 : correlationId;

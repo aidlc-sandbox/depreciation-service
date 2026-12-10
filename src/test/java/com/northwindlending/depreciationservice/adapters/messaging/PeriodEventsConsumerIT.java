@@ -96,7 +96,8 @@ class PeriodEventsConsumerIT {
     }
 
     @Test
-    @DisplayName("onFiscalPeriodStatusChanged DEP-BR-038 shows period 5 closed on the next view once General Accounting reports it closed (DEP-E01-S01 AC5)")
+    @DisplayName(
+            "onFiscalPeriodStatusChanged DEP-BR-038 shows period 5 closed on the next view once General Accounting reports it closed (DEP-E01-S01 AC5)")
     void onFiscalPeriodStatusChangedShowsThePeriodClosedOnTheNextView_DEP_BR_038() {
         assertEquals("OPEN", statusOfPeriod(2025, 5));
 
@@ -106,7 +107,8 @@ class PeriodEventsConsumerIT {
     }
 
     @Test
-    @DisplayName("onFiscalPeriodStatusChanged reads a notice with the field names of the Fiscal Calendar's integration specification")
+    @DisplayName(
+            "onFiscalPeriodStatusChanged reads a notice with the field names of the Fiscal Calendar's integration specification")
     void onFiscalPeriodStatusChangedReadsTheFieldNamesOfTheCalendarSpecification() {
         assertEquals("OPEN", statusOfPeriod(2027, 7));
 

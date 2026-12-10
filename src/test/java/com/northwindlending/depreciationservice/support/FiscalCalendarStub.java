@@ -16,8 +16,8 @@ import java.util.regex.Pattern;
 /**
  * A stand-in for the Fiscal Calendar, built from the integration specification of the Catalog entry (INT-017): its
  * operation "Get a fiscal year with its periods" with the payload of its example, and its {@code 404}. Fiscal years
- * 2024 (periods 3 closed, 4 in closing, the rest open) and 2025 to 2027 (all open) have twelve months; 2026 and 2027 also
- * have period 13, whose start date the calendar sets to its end date.
+ * 2024 (periods 3 closed, 4 in closing, the rest open) and 2025 to 2027 (all open) have twelve months; 2026 and 2027
+ * also have period 13, whose start date the calendar sets to its end date.
  */
 public final class FiscalCalendarStub {
 
@@ -53,7 +53,9 @@ public final class FiscalCalendarStub {
 
     private static void answer(HttpExchange exchange) throws IOException {
         Matcher path = PATH.matcher(exchange.getRequestURI().getPath());
-        if (!path.matches() || !LEGAL_ENTITIES.contains(path.group(1)) || !YEARS.contains(Integer.valueOf(path.group(2)))) {
+        if (!path.matches()
+                || !LEGAL_ENTITIES.contains(path.group(1))
+                || !YEARS.contains(Integer.valueOf(path.group(2)))) {
             send(exchange, 404, "application/problem+json", "{\"status\":404,\"title\":\"Fiscal year not found\"}");
             return;
         }

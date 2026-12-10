@@ -39,7 +39,8 @@ class FiscalYearTest {
     }
 
     @Test
-    @DisplayName("DEP-BR-036 twelve periods with consecutive, non-overlapping dates cover the whole fiscal year (DEP-E01-S01 AC1)")
+    @DisplayName(
+            "DEP-BR-036 twelve periods with consecutive, non-overlapping dates cover the whole fiscal year (DEP-E01-S01 AC1)")
     void listsTwelvePeriodsCoveringTheWholeFiscalYear_DEP_BR_036() {
         FiscalYear year = new FiscalYear(LE01, 2024, months(2024, PeriodStatus.OPEN));
 
@@ -111,7 +112,8 @@ class FiscalYearTest {
     }
 
     @Test
-    @DisplayName("DEP-BR-037, DEP-BR-123 2024-03-15 and 2024-03-31 fall in period 3 only, 2024-04-01 in period 4 (DEP-E01-S01 AC3)")
+    @DisplayName(
+            "DEP-BR-037, DEP-BR-123 2024-03-15 and 2024-03-31 fall in period 3 only, 2024-04-01 in period 4 (DEP-E01-S01 AC3)")
     void findsThePeriodThatContainsACalendarDate_DEP_BR_037_DEP_BR_123() {
         FiscalYear year = new FiscalYear(LE01, 2024, months(2024, PeriodStatus.OPEN));
 
@@ -156,7 +158,8 @@ class FiscalYearTest {
     }
 
     @Test
-    @DisplayName("DEP-BR-038, DEP-BR-123 a period reported closed shows closed and keeps the time of the change in UTC (DEP-E01-S01 AC5)")
+    @DisplayName(
+            "DEP-BR-038, DEP-BR-123 a period reported closed shows closed and keeps the time of the change in UTC (DEP-E01-S01 AC5)")
     void recordsTheTimeOfAStatusChangeInUtc_DEP_BR_038_DEP_BR_123() {
         FiscalYear open = new FiscalYear(LE01, 2024, months(2024, PeriodStatus.OPEN));
         Instant changedAt = Instant.parse("2024-06-03T07:30:00Z");

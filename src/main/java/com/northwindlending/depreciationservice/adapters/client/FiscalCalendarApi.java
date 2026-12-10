@@ -29,8 +29,8 @@ public interface FiscalCalendarApi {
             @HeaderParam("X-Correlation-Id") String correlationId);
 
     /** The read-only token of the service for the calendar, injected from a Kubernetes secret (SEC-002, SEC-008). */
-    // Assumption Q3: the token is read from configuration (a secret), not obtained by the client-credentials flow, which
-    // needs an OIDC client extension and an identity provider the Standards leave to the platform.
+    // Assumption Q3: the token is read from configuration (a secret), not obtained by the client-credentials flow,
+    // which needs an OIDC client extension and an identity provider the Standards leave to the platform.
     default String bearer() {
         return "Bearer "
                 + ConfigProvider.getConfig()

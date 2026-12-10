@@ -39,7 +39,8 @@ class FindPeriodOfDateIT {
 
     @Test
     @TestTransaction
-    @DisplayName("DEP-BR-037, DEP-BR-123 2024-03-15 and 2024-03-31 are in period 3 only, 2024-04-01 is in period 4 (DEP-E01-S01 AC3)")
+    @DisplayName(
+            "DEP-BR-037, DEP-BR-123 2024-03-15 and 2024-03-31 are in period 3 only, 2024-04-01 is in period 4 (DEP-E01-S01 AC3)")
     void resolvesThePeriodThatContainsACalendarDate_DEP_BR_037_DEP_BR_123() {
         storeYearWithPeriod13(2031);
 

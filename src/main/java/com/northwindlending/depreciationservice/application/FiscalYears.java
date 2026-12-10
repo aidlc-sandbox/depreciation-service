@@ -27,8 +27,9 @@ public class FiscalYears {
         if (held.isPresent()) {
             return held;
         }
-        // Assumption Q2: the notice carries no dates, so a fiscal year is loaded from the calendar when it is first needed
-        // (a view, a notice or a date lookup), not at start-up and by the daily refresh of DEP-AD-004, which no story needs yet.
+        // Assumption Q2: the notice carries no dates, so a fiscal year is loaded from the calendar when it is first
+        // needed (a view, a notice or a date lookup), not at start-up and by the daily refresh of DEP-AD-004, which no
+        // story needs yet.
         Optional<FiscalYear> loaded = calendar.fiscalYear(legalEntityId, year, correlationId);
         loaded.ifPresent(repository::save);
         return loaded;

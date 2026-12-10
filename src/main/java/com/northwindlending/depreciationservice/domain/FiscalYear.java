@@ -77,8 +77,8 @@ public final class FiscalYear {
     }
 
     /**
-     * The period 1 to 12 that contains the date (DEP-BR-037). Period 13 contains no date, so the last day of the year is
-     * in period 12.
+     * The period 1 to 12 that contains the date (DEP-BR-037). Period 13 contains no date, so the last day of the year
+     * is in period 12.
      */
     public Optional<FiscalPeriod> periodOf(LocalDate date) {
         Objects.requireNonNull(date, "date");

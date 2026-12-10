@@ -30,7 +30,8 @@ class RecordPeriodStatusIT {
     }
 
     @Test
-    @DisplayName("DEP-BR-038, DEP-BR-123 records the status of the period and the time of the change in coordinated universal time")
+    @DisplayName(
+            "DEP-BR-038, DEP-BR-123 records the status of the period and the time of the change in coordinated universal time")
     void recordsTheStatusAndTheTimeOfTheChangeInUtc_DEP_BR_038_DEP_BR_123() {
         Instant changedAt = Instant.parse("2026-06-03T07:30:00Z");
 

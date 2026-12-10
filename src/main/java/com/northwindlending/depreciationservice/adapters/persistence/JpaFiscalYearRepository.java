@@ -16,9 +16,10 @@ public class JpaFiscalYearRepository
 
     @Override
     public Optional<FiscalYear> find(String legalEntityId, int year) {
-        List<FiscalPeriod> periods = list("key.legalEntityId = ?1 and key.fiscalYear = ?2", legalEntityId, year).stream()
-                .map(FiscalPeriodEntity::toDomain)
-                .toList();
+        List<FiscalPeriod> periods =
+                list("key.legalEntityId = ?1 and key.fiscalYear = ?2", legalEntityId, year).stream()
+                        .map(FiscalPeriodEntity::toDomain)
+                        .toList();
         return periods.isEmpty() ? Optional.empty() : Optional.of(new FiscalYear(legalEntityId, year, periods));
     }
 

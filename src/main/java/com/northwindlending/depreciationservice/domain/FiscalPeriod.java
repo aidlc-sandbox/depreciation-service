@@ -49,7 +49,9 @@ public final class FiscalPeriod {
         this.statusChangedAt = statusChangedAt;
     }
 
-    /** A period 1 to 12 (or a period 13 that wrongly has a start date, which is refused), with its first and last day. */
+    /**
+     * A period 1 to 12 (or a period 13 that wrongly has a start date, which is refused), with its first and last day.
+     */
     public static FiscalPeriod of(
             String legalEntityId, int fiscalYear, int number, LocalDate start, LocalDate end, PeriodStatus status) {
         return new FiscalPeriod(legalEntityId, fiscalYear, number, start, end, status, null);
