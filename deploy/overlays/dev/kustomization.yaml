@@ -1,0 +1,37 @@
+# The dev environment.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dev
+resources:
+  - ../../base
+images:
+  - name: depreciation-service
+    newName: registry.northwind-lending.example/depreciation-service
+    newTag: 0.1.0
+configMapGenerator:
+  - name: depreciation-service
+    behavior: merge
+    literals:
+      - QUARKUS_LOG_LEVEL=DEBUG
+      - KAFKA_BOOTSTRAP_SERVERS=kafka.dev.northwind-lending.example:9092
+      - QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://depreciation-service.db.dev.northwind-lending.example:5432/depreciation-service
+    options:
+      disableNameSuffixHash: true
+patches:
+  - target:
+      kind: Deployment
+      name: depreciation-service
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: depreciation-service
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

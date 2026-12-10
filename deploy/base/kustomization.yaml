@@ -1,0 +1,20 @@
+# The Kubernetes manifests of the service for AWS EKS (DEL-010): this base and one overlay per environment.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: depreciation-service
+    includeSelectors: true
+resources:
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+# Settings that differ between environments are environment variables (DEL-012); each overlay merges its values.
+configMapGenerator:
+  - name: depreciation-service
+    literals:
+      - QUARKUS_LOG_LEVEL=INFO
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://postgresql:5432/depreciation-service
+    options:
+      disableNameSuffixHash: true
