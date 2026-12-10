@@ -47,6 +47,16 @@ A service created by provisioning starts without the `Example` classes, tests, m
 and Contract (`rename.ts --without-example`), with its own approved Contract in
 `src/main/contracts/`. The example stays in the Devkit as the pattern to follow.
 
+## Additions to the template
+
+No deviation from the template's structure, plugins or configuration. The service adds Quarkus
+extensions that the Standards ask for: `quarkus-smallrye-jwt` (SEC-001 to SEC-003),
+`quarkus-hibernate-validator` (SEC-007), `quarkus-rest-client-jackson` and
+`quarkus-smallrye-fault-tolerance` (INT-008, TEC-005).
+
+Configuration read from the environment (DEL-012): `JWT_ISSUER` and `JWT_PUBLIC_KEY_LOCATION`
+(required in production), `FISCAL_CALENDAR_URL`, and the secret `DEPRECIATION_FISCAL_CALENDAR_TOKEN`.
+
 ## Not in this build (sandbox)
 
 Static analysis (DEL-008), dependency vulnerability scanning (SEC-012), the container image

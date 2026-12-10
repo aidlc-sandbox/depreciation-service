@@ -1,5 +1,6 @@
 package com.northwindlending.depreciationservice.adapters.rest;
 
+import com.northwindlending.depreciationservice.domain.AccessDeniedException;
 import com.northwindlending.depreciationservice.domain.DomainException;
 import com.northwindlending.depreciationservice.domain.InvalidValueException;
 import com.northwindlending.depreciationservice.domain.NotFoundException;
@@ -37,6 +38,9 @@ public class DomainExceptionMapper implements ExceptionMapper<DomainException> {
         }
         if (exception instanceof NotFoundException) {
             return Problem.of(exception.code(), "Not found", 404, exception.getMessage());
+        }
+        if (exception instanceof AccessDeniedException) {
+            return Problem.of(exception.code(), "Forbidden", 403, exception.getMessage());
         }
         return Problem.of(exception.code(), "Business rule violated", 422, exception.getMessage());
     }
