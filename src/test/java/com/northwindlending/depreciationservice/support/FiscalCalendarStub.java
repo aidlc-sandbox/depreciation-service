@@ -27,8 +27,14 @@ public final class FiscalCalendarStub {
     private static final Map<Integer, Map<Integer, String>> STATUSES = Map.of(2024, Map.of(3, "CLOSED", 4, "CLOSING"));
     private static final List<Integer> WITH_PERIOD_13 = List.of(2026, 2027);
     private static final List<Integer> YEARS = List.of(2024, 2025, 2026, 2027);
-    private static final List<String> LEGAL_ENTITIES =
-            List.of("LE01", "LE02", "LE03", "LE04", "LE05", "LE06", "LE07", "LE08", "LE09", "LE10", "LE11", "LE12");
+    // LE01 to LE12 are the legal entities of the specification; LE13 to LE40 are those the tests of the profiles use,
+    // one for each scenario, since the tests share one database.
+    private static final List<String> LEGAL_ENTITIES = java.util.stream.IntStream.rangeClosed(1, 40)
+            .mapToObj(number -> String.format("LE%02d", number))
+            .toList();
+    // Fiscal years the calendar generates while a test runs, as "LE22/2029": a notice for a date in a year the calendar
+    // has not generated is held until the test makes the calendar generate it (DEP-BR-037).
+    private static final java.util.Set<String> GENERATED_LATER = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final List<String> CLOSED_THROUGH_APRIL_2024 = List.of("LE03", "LE12");
     private static final Pattern PERIODS_BY_STATUS = Pattern.compile("/v1/legal-entities/(LE\\d\\d)/fiscal-periods");
 
@@ -44,6 +50,11 @@ public final class FiscalCalendarStub {
         server.createContext("/", FiscalCalendarStub::answer);
         server.start();
         return new FiscalCalendarStub(server);
+    }
+
+    /** From now on the calendar has generated the fiscal year of the legal entity, open in every period. */
+    public static void generate(String legalEntityId, int year) {
+        GENERATED_LATER.add(legalEntityId + "/" + year);
     }
 
     /** The base URL of the stub. */
@@ -65,7 +76,8 @@ public final class FiscalCalendarStub {
         Matcher path = PATH.matcher(exchange.getRequestURI().getPath());
         if (!path.matches()
                 || !LEGAL_ENTITIES.contains(path.group(1))
-                || !YEARS.contains(Integer.valueOf(path.group(2)))) {
+                || !(YEARS.contains(Integer.valueOf(path.group(2)))
+                        || GENERATED_LATER.contains(path.group(1) + "/" + path.group(2)))) {
             send(exchange, 404, "application/problem+json", "{\"status\":404,\"title\":\"Fiscal year not found\"}");
             return;
         }

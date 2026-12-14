@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * A stand-in for the Asset Register, built from its integration specification (INT-017): the operation "List asset
@@ -24,6 +26,8 @@ public final class AssetRegisterStub {
             + "{\"categoryCode\":\"OFFC\",\"name\":\"Office equipment\"},"
             + "{\"categoryCode\":\"TOOL\",\"name\":\"Tools and workshop equipment\"},"
             + "{\"categoryCode\":\"SOFT\",\"name\":\"Purchased software\"}]}";
+
+    private static final List<String> CHANGING_REQUESTS = new CopyOnWriteArrayList<>();
 
     private final HttpServer server;
 
@@ -49,7 +53,16 @@ public final class AssetRegisterStub {
         server.stop(0);
     }
 
+    /** The requests that would change data of the register (anything but a read), since the stub started (DEP-BR-113). */
+    public static List<String> changingRequests() {
+        return List.copyOf(CHANGING_REQUESTS);
+    }
+
     private static void answer(HttpExchange exchange) throws IOException {
+        String method = exchange.getRequestMethod();
+        if (!"GET".equals(method) && !"HEAD".equals(method)) {
+            CHANGING_REQUESTS.add(method + " " + exchange.getRequestURI().getPath());
+        }
         if ("/v1/asset-categories".equals(exchange.getRequestURI().getPath())) {
             send(exchange, 200, "application/json", CATEGORIES);
         } else {
