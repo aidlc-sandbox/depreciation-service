@@ -157,14 +157,14 @@ class ProfileDecliningBalanceScheduleIT {
 
     @Test
     @DisplayName(
-            "getProfile DEP-BR-020, DEP-BR-029 shows that the profile has switched to straight-line (DEP-E02-S03 AC2)")
-    void getProfileShowsThatTheProfileHasSwitched_DEP_BR_020_DEP_BR_029() {
+            "getProfile DEP-BR-020, DEP-BR-029 records the switch only when a run switches it; the schedule shows it projected (DEP-E02-S03 AC2)")
+    void getProfileRecordsTheSwitchOnlyWhenARunSwitchesIt_DEP_BR_020_DEP_BR_029() {
         as(TestTokens.ACCOUNTANT, LE)
                 .when()
                 .get("/v1/profiles/FA-00050302")
                 .then()
                 .statusCode(200)
-                .body("switchedToStraightLine", equalTo(true));
+                .body("switchedToStraightLine", equalTo(false));
         as(TestTokens.ACCOUNTANT, LE)
                 .when()
                 .get("/v1/profiles/FA-03000002")

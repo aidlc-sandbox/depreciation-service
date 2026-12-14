@@ -121,7 +121,8 @@ class DecliningBalanceScheduleTest {
         assertEquals(
                 List.of("2375.00", "4222.22", "3257.15", "2736.01", "2736.01", "1368.02"),
                 text(schedule.years().stream().map(y -> y.segments().get(0).straightLineYearAmount())));
-        assertTrue(van.switchedToStraightLine());
+        assertTrue(van.schedule().switchedToStraightLine());
+        assertFalse(van.switchedToStraightLine());
     }
 
     @Test
@@ -211,7 +212,7 @@ class DecliningBalanceScheduleTest {
         assertEquals(MethodApplied.STRAIGHT_LINE_AFTER_SWITCH, first.methodApplied());
         assertTrue(first.switchedInSegment());
         assertEquals(new BigDecimal("999.96"), year(schedule, 2025).depreciationInYear());
-        assertTrue(asset.switchedToStraightLine());
+        assertTrue(asset.schedule().switchedToStraightLine());
         assertEquals(
                 0,
                 schedule.years().stream()
@@ -267,7 +268,7 @@ class DecliningBalanceScheduleTest {
                     MethodApplied.STRAIGHT_LINE_AFTER_SWITCH,
                     last.segments().get(0).methodApplied());
             assertEquals(new BigDecimal("900.00"), last.netBookValueAtYearEnd());
-            assertTrue(asset.switchedToStraightLine());
+            assertTrue(asset.schedule().switchedToStraightLine());
         }
     }
 

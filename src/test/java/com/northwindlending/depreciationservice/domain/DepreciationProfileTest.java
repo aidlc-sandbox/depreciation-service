@@ -270,6 +270,7 @@ class DepreciationProfileTest {
         assertEquals(DepreciationMethod.DB, profile.method().orElseThrow());
         assertEquals(
                 0, new BigDecimal("40").compareTo(profile.decliningBalanceRate().orElseThrow()));
+        assertFalse(profile.switchedToStraightLine());
     }
 
     @Test

@@ -295,15 +295,11 @@ public final class DepreciationProfile {
     }
 
     /**
-     * Whether a declining-balance profile has switched to straight-line (DEP-BR-020, DEP-BR-029): as stored, or as its
-     * schedule says it does.
+     * Whether a declining-balance profile has switched to straight-line, as recorded when the run that calculates the
+     * switching segment posts (DEP-BR-020). The projected switch is read from the schedule's {@code switchedInSegment}.
      */
     public boolean switchedToStraightLine() {
-        // Assumption Q1: the schedule is a projection until runs post, so "has switched" is read from it, which tells
-        // the
-        // Schedule view and the profile detail the same thing; the stored flag is kept for what a run or a cut-over
-        // set.
-        return values.switchedToStraightLine() || schedule().switchedToStraightLine();
+        return values.switchedToStraightLine();
     }
 
     /** The sum of the period amounts of posted runs (DEP-BR-012); nothing before the first run. */
