@@ -27,9 +27,9 @@ public class JpaAuditTrail implements AuditTrail {
     @Override
     public void append(AuditEntry entry) {
         entityManager
-                .createNativeQuery("INSERT INTO audit_record (record_id, recorded_at, user_id, function, object_type,"
-                        + " object_id, legal_entity_id, before_values, after_values, correlation_id)"
-                        + " VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, CAST(?8 AS jsonb), CAST(?9 AS jsonb), ?10)")
+                .createNativeQuery("INSERT INTO audit_record (record_id, recorded_at, user_id, notice_id, function,"
+                        + " object_type, object_id, legal_entity_id, before_values, after_values, correlation_id)"
+                        + " VALUES (?1, ?2, ?3, ?11, ?4, ?5, ?6, ?7, CAST(?8 AS jsonb), CAST(?9 AS jsonb), ?10)")
                 .setParameter(1, UUID.randomUUID())
                 .setParameter(2, entry.recordedAt())
                 .setParameter(3, entry.userId())
@@ -40,6 +40,7 @@ public class JpaAuditTrail implements AuditTrail {
                 .setParameter(8, entry.beforeValues().map(this::toJson).orElse(null))
                 .setParameter(9, toJson(entry.after()))
                 .setParameter(10, entry.correlationId())
+                .setParameter(11, entry.noticeId())
                 .executeUpdate();
     }
 

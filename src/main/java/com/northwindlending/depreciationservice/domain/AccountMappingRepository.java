@@ -31,6 +31,12 @@ public interface AccountMappingRepository {
     /** The approved version of the legal entity and category that is valid from the period. */
     Optional<AccountMappingVersion> findApproved(String legalEntityId, String categoryCode, PeriodRef validFrom);
 
+    /**
+     * Whether an approved version of the legal entity and category is valid in the period: its valid-from period is not
+     * after it (DEP-BR-008).
+     */
+    boolean hasApprovedInForce(String legalEntityId, String categoryCode, PeriodRef period);
+
     /** The versions of a legal entity, by category and number, filtered by category and state when given. */
     VersionPage page(
             String legalEntityId, Optional<String> categoryCode, Optional<VersionState> state, int page, int size);

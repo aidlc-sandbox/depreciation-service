@@ -77,6 +77,18 @@ public class JpaAccountMappingRepository
     }
 
     @Override
+    public boolean hasApprovedInForce(String legalEntityId, String categoryCode, PeriodRef period) {
+        return count(
+                        "legalEntityId = ?1 and categoryCode = ?2 and versionState = 'APPROVED'"
+                                + " and (validFromYear < ?3 or (validFromYear = ?3 and validFromPeriod <= ?4))",
+                        legalEntityId,
+                        categoryCode,
+                        period.fiscalYear(),
+                        period.number())
+                > 0;
+    }
+
+    @Override
     public VersionPage page(
             String legalEntityId, Optional<String> categoryCode, Optional<VersionState> state, int page, int size) {
         StringBuilder query = new StringBuilder("legalEntityId = ?1");
