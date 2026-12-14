@@ -1,6 +1,7 @@
 package com.northwindlending.depreciationservice.adapters.rest;
 
 import com.northwindlending.depreciationservice.application.GetProfile;
+import com.northwindlending.depreciationservice.application.GetProfileSchedule;
 import com.northwindlending.depreciationservice.application.ListProfileNotices;
 import com.northwindlending.depreciationservice.application.ListProfiles;
 import com.northwindlending.depreciationservice.domain.DepreciationMethod;
@@ -48,13 +49,19 @@ public class ProfileResource {
 
     private final ListProfiles listProfiles;
     private final GetProfile getProfile;
+    private final GetProfileSchedule getSchedule;
     private final ListProfileNotices listNotices;
     private final JsonWebToken token;
 
     ProfileResource(
-            ListProfiles listProfiles, GetProfile getProfile, ListProfileNotices listNotices, JsonWebToken token) {
+            ListProfiles listProfiles,
+            GetProfile getProfile,
+            GetProfileSchedule getSchedule,
+            ListProfileNotices listNotices,
+            JsonWebToken token) {
         this.listProfiles = listProfiles;
         this.getProfile = getProfile;
+        this.getSchedule = getSchedule;
         this.listNotices = listNotices;
         this.token = token;
     }
@@ -125,6 +132,26 @@ public class ProfileResource {
         String asAt = asAtPeriod != null && asAtPeriod.matches(PERIOD) ? asAtPeriod : null;
         String correlation = RequestContext.correlationId(correlationId);
         return Response.ok(ProfileResponse.of(getProfile.get(RequestContext.callerOf(token), assetId), asAt))
+                .header(RequestContext.CORRELATION_ID, correlation)
+                .build();
+    }
+
+    // Assumption Q2: only the JSON answer is served; the CSV and PDF exports of the schedule belong to the story of the
+    // export (DEP-BR-110), as those of the profile list do.
+    @GET
+    @Path("/{assetId}/schedule")
+    @RolesAllowed({ACCOUNTANT, SUPERVISOR, AUDITOR})
+    @Operation(operationId = "getProfileSchedule", summary = "View the schedule of a profile")
+    @APIResponse(responseCode = "200", description = "The schedule, year by year.")
+    @APIResponse(responseCode = "401", description = "The bearer token is missing or invalid.")
+    @APIResponse(responseCode = "403", description = "The caller lacks the role.")
+    @APIResponse(responseCode = "404", description = "No such profile, or not of a legal entity of the caller.")
+    public Response schedule(
+            @PathParam("assetId") String assetId, @HeaderParam(RequestContext.CORRELATION_ID) String correlationId) {
+        String correlation = RequestContext.correlationId(correlationId);
+        GetProfileSchedule.Result found = getSchedule.get(RequestContext.callerOf(token), assetId);
+        return Response.ok(ScheduleResponse.of(
+                        found.profile().assetId(), found.profile().currency(), found.schedule()))
                 .header(RequestContext.CORRELATION_ID, correlation)
                 .build();
     }
