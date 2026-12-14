@@ -324,16 +324,18 @@ public final class DepreciationProfile {
     public Schedule schedule() {
         PeriodRef plannedEnd = values.plannedEndPeriod();
         boolean noPeriods = values.state() == ProfileState.PENDING || values.state() == ProfileState.NOT_DEPRECIATED;
-        // The low-value treatment (DEP-E02-S04) is another story, so a profile with it has no periods
-        // yet
-        // rather than periods that would be wrong.
-        boolean otherStory = Boolean.TRUE.equals(values.lowValueTreatment())
-                || (values.method() != DepreciationMethod.SL && values.method() != DepreciationMethod.DB);
+        boolean lowValue = Boolean.TRUE.equals(values.lowValueTreatment());
+        if (lowValue && !noPeriods && values.depreciableBase() != null) {
+            // DEP-BR-097: the whole cost in the period of entry into service, whatever the category or the threshold
+            // have become since the decision of DEP-BR-098 was recorded.
+            return Schedule.lowValue(values.depreciableBase(), values.acquisitionCost(), values.inServicePeriod());
+        }
+        boolean otherMethod = values.method() != DepreciationMethod.SL && values.method() != DepreciationMethod.DB;
         boolean incomplete = plannedEnd == null
                 || values.depreciableBase() == null
                 || values.usefulLife() == null
                 || (values.method() == DepreciationMethod.DB && values.decliningBalanceRate() == null);
-        if (noPeriods || otherStory || incomplete) {
+        if (noPeriods || otherMethod || incomplete) {
             return Schedule.withoutPeriods(plannedEnd);
         }
         if (values.method() == DepreciationMethod.DB) {
