@@ -29,7 +29,10 @@ public record ScheduleResponse(String assetId, String currency, String plannedEn
             int remainingPeriods,
             String yearAmount,
             String periodAmount,
-            String methodApplied) {}
+            String methodApplied,
+            boolean switchedInSegment,
+            String decliningBalanceYearAmount,
+            String straightLineYearAmount) {}
 
     /** A period of a year. */
     public record RowResponse(
@@ -67,7 +70,12 @@ public record ScheduleResponse(String assetId, String currency, String plannedEn
                 segment.remainingPeriods(),
                 DecimalText.amount(segment.yearAmount()),
                 DecimalText.amount(segment.periodAmount()),
-                segment.methodApplied().name());
+                segment.methodApplied().name(),
+                segment.switchedInSegment(),
+                segment.decliningBalanceYearAmount() == null
+                        ? null
+                        : DecimalText.amount(segment.decliningBalanceYearAmount()),
+                segment.straightLineYearAmount() == null ? null : DecimalText.amount(segment.straightLineYearAmount()));
     }
 
     private static RowResponse row(Schedule.Row row) {

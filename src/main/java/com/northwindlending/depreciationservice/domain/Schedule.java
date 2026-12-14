@@ -20,7 +20,9 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
 
     /** The method whose year amount a segment uses (DEP-BR-015). */
     public enum MethodApplied {
-        STRAIGHT_LINE
+        STRAIGHT_LINE,
+        DECLINING_BALANCE,
+        STRAIGHT_LINE_AFTER_SWITCH
     }
 
     /** Whether a period is posted, calculated or projected; every period is projected until a run has posted. */
@@ -36,6 +38,9 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
      * @param remainingPeriods M
      * @param yearAmount the year amount rounded half-up (DEP-BR-021)
      * @param periodAmount the year amount divided by m, rounded half-up (DEP-BR-022)
+     * @param switchedInSegment whether the profile switched to straight-line at the start of this segment (DEP-BR-020)
+     * @param decliningBalanceYearAmount the declining-balance amount compared, rounded; null unless method {@code DB}
+     * @param straightLineYearAmount the straight-line amount compared, rounded; null unless method {@code DB}
      */
     public record Segment(
             PeriodRef firstPeriod,
@@ -45,7 +50,28 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
             int remainingPeriods,
             BigDecimal yearAmount,
             BigDecimal periodAmount,
-            MethodApplied methodApplied) {}
+            MethodApplied methodApplied,
+            boolean switchedInSegment,
+            BigDecimal decliningBalanceYearAmount,
+            BigDecimal straightLineYearAmount) {}
+
+    /** What a method decides for one segment: its year amount, how it was reached and what was compared. */
+    private record Decision(
+            BigDecimal yearAmount,
+            MethodApplied methodApplied,
+            boolean switched,
+            BigDecimal decliningBalance,
+            BigDecimal straightLine) {}
+
+    /** Decides the year amount of each segment, in order, from its R, m and M. */
+    private interface Method {
+        Decision decide(boolean firstYear, BigDecimal remaining, int periods, int remainingPeriods);
+    }
+
+    /** Whether a profile switched to straight-line in some segment of the schedule (DEP-BR-020). */
+    public boolean switchedToStraightLine() {
+        return years.stream().flatMap(year -> year.segments().stream()).anyMatch(Segment::switchedInSegment);
+    }
 
     /** One period with its amount, the accumulated depreciation and the NBV at its end. */
     public record Row(
@@ -81,6 +107,76 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
      */
     static Schedule straightLine(
             BigDecimal base, BigDecimal cost, int usefulLife, PeriodRef start, PeriodRef plannedEnd) {
+        Method straightLine = (firstYear, remaining, periods, remainingPeriods) -> new Decision(
+                round(straightLineAmount(base, usefulLife, firstYear, remaining, periods, remainingPeriods)),
+                MethodApplied.STRAIGHT_LINE,
+                false,
+                null,
+                null);
+        return calculate(base, cost, start, plannedEnd, straightLine);
+    }
+
+    /**
+     * The declining-balance schedule of a profile (DEP-BR-019, DEP-BR-020, DEP-BR-029). At the start of each segment the
+     * declining-balance and the straight-line amounts are compared before rounding; the straight-line amount is taken
+     * when it is higher, and from then on for every later segment without comparing again. In the first fiscal year
+     * half of each full annual amount is compared (DEP-BR-029). Rounding, allocation and limits are those of the
+     * straight-line schedule.
+     *
+     * @param rate the declining-balance rate in percent
+     */
+    static Schedule decliningBalance(
+            BigDecimal base, BigDecimal cost, int usefulLife, BigDecimal rate, PeriodRef start, PeriodRef plannedEnd) {
+        boolean[] switched = {false};
+        Method decliningBalance = (firstYear, remaining, periods, remainingPeriods) -> {
+            Ratio declining = firstYear
+                    ? new Ratio(base.multiply(rate), HALF_YEAR_PERCENT)
+                    : new Ratio(
+                            remaining.multiply(rate).multiply(BigDecimal.valueOf(periods)),
+                            BigDecimal.valueOf(100L * LAST_PERIOD));
+            Ratio straight = straightLineAmount(base, usefulLife, firstYear, remaining, periods, remainingPeriods);
+            boolean switchNow = !switched[0] && straight.compareTo(declining) > 0;
+            boolean useStraightLine = switched[0] || switchNow;
+            switched[0] = useStraightLine;
+            return new Decision(
+                    round(useStraightLine ? straight : declining),
+                    useStraightLine ? MethodApplied.STRAIGHT_LINE_AFTER_SWITCH : MethodApplied.DECLINING_BALANCE,
+                    switchNow,
+                    round(declining),
+                    round(straight));
+        };
+        return calculate(base, cost, start, plannedEnd, decliningBalance);
+    }
+
+    private static final BigDecimal HALF_YEAR_PERCENT = BigDecimal.valueOf(200);
+
+    /** A number as a numerator over a denominator, so that two amounts are compared before any rounding (DEP-BR-020). */
+    private record Ratio(BigDecimal numerator, BigDecimal denominator) {
+
+        int compareTo(Ratio other) {
+            return numerator.multiply(other.denominator).compareTo(other.numerator.multiply(denominator));
+        }
+    }
+
+    private static BigDecimal round(Ratio amount) {
+        return amount.numerator().divide(amount.denominator(), 2, RoundingMode.HALF_UP);
+    }
+
+    /** The straight-line year amount before rounding: half a year in the first fiscal year (DEP-BR-018, DEP-BR-027). */
+    private static Ratio straightLineAmount(
+            BigDecimal base,
+            int usefulLife,
+            boolean firstYear,
+            BigDecimal remaining,
+            int periods,
+            int remainingPeriods) {
+        return firstYear
+                ? new Ratio(base, BigDecimal.valueOf(2L * usefulLife))
+                : new Ratio(remaining.multiply(BigDecimal.valueOf(periods)), BigDecimal.valueOf(remainingPeriods));
+    }
+
+    private static Schedule calculate(
+            BigDecimal base, BigDecimal cost, PeriodRef start, PeriodRef plannedEnd, Method method) {
         List<Year> years = new ArrayList<>();
         BigDecimal accumulated = BigDecimal.ZERO.setScale(2);
         for (int fiscalYear = start.fiscalYear(); fiscalYear <= plannedEnd.fiscalYear(); fiscalYear++) {
@@ -90,11 +186,8 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
             int remainingPeriods =
                     (plannedEnd.fiscalYear() - fiscalYear) * LAST_PERIOD + plannedEnd.number() - first + 1;
             BigDecimal remaining = base.subtract(accumulated);
-            BigDecimal yearAmount = fiscalYear == start.fiscalYear()
-                    ? base.divide(BigDecimal.valueOf(2L * usefulLife), 2, RoundingMode.HALF_UP)
-                    : remaining
-                            .multiply(BigDecimal.valueOf(periods))
-                            .divide(BigDecimal.valueOf(remainingPeriods), 2, RoundingMode.HALF_UP);
+            Decision decision = method.decide(fiscalYear == start.fiscalYear(), remaining, periods, remainingPeriods);
+            BigDecimal yearAmount = decision.yearAmount();
             BigDecimal periodAmount = yearAmount.divide(BigDecimal.valueOf(periods), 2, RoundingMode.HALF_UP);
             List<Row> rows = new ArrayList<>();
             BigDecimal inYear = BigDecimal.ZERO.setScale(2);
@@ -119,7 +212,10 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
                     remainingPeriods,
                     yearAmount,
                     periodAmount,
-                    MethodApplied.STRAIGHT_LINE);
+                    decision.methodApplied(),
+                    decision.switched(),
+                    decision.decliningBalance(),
+                    decision.straightLine());
             years.add(new Year(
                     fiscalYear, List.of(segment), List.copyOf(rows), inYear, accumulated, cost.subtract(accumulated)));
         }

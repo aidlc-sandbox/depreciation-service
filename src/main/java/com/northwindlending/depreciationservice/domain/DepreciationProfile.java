@@ -294,7 +294,10 @@ public final class DepreciationProfile {
         return values.state();
     }
 
-    /** Whether a declining-balance profile has switched to straight-line (DEP-BR-020). */
+    /**
+     * Whether a declining-balance profile has switched to straight-line, as recorded when the run that calculates the
+     * switching segment posts (DEP-BR-020). The projected switch is read from the schedule's {@code switchedInSegment}.
+     */
     public boolean switchedToStraightLine() {
         return values.switchedToStraightLine();
     }
@@ -321,12 +324,26 @@ public final class DepreciationProfile {
     public Schedule schedule() {
         PeriodRef plannedEnd = values.plannedEndPeriod();
         boolean noPeriods = values.state() == ProfileState.PENDING || values.state() == ProfileState.NOT_DEPRECIATED;
-        // Assumption Q1: the declining-balance method (DEP-E02-S03) and the low-value treatment (DEP-E02-S04) are other
-        // stories, so a profile of either has no periods yet rather than periods that would be wrong.
-        boolean otherStory =
-                values.method() != DepreciationMethod.SL || Boolean.TRUE.equals(values.lowValueTreatment());
-        if (noPeriods || otherStory || plannedEnd == null) {
+        // The low-value treatment (DEP-E02-S04) is another story, so a profile with it has no periods
+        // yet
+        // rather than periods that would be wrong.
+        boolean otherStory = Boolean.TRUE.equals(values.lowValueTreatment())
+                || (values.method() != DepreciationMethod.SL && values.method() != DepreciationMethod.DB);
+        boolean incomplete = plannedEnd == null
+                || values.depreciableBase() == null
+                || values.usefulLife() == null
+                || (values.method() == DepreciationMethod.DB && values.decliningBalanceRate() == null);
+        if (noPeriods || otherStory || incomplete) {
             return Schedule.withoutPeriods(plannedEnd);
+        }
+        if (values.method() == DepreciationMethod.DB) {
+            return Schedule.decliningBalance(
+                    values.depreciableBase(),
+                    values.acquisitionCost(),
+                    values.usefulLife(),
+                    values.decliningBalanceRate(),
+                    values.inServicePeriod(),
+                    plannedEnd);
         }
         return Schedule.straightLine(
                 values.depreciableBase(),
