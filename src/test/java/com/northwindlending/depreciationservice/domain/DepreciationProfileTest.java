@@ -256,6 +256,103 @@ class DepreciationProfileTest {
         assertEquals(period("2026-P05"), restored.plannedEndPeriod().orElseThrow());
     }
 
+    @ParameterizedTest(name = "[{index}] {0} at {1}: whole cost in 2026-P05")
+    @CsvSource({"FA-00140001, 480.00", "FA-00140002, 500.00"})
+    @DisplayName(
+            "DEP-EX-14, DEP-BR-097, DEP-BR-027, DEP-BR-028, DEP-BR-030 a low-value schedule is the whole cost in the period of entry into service (DEP-E02-S04 AC1, AC2, AC5)")
+    void aLowValueScheduleIsTheWholeCostInOnePeriod_DEP_EX_14_DEP_BR_097_DEP_BR_027_DEP_BR_028_DEP_BR_030(
+            String assetId, String cost) {
+        DepreciationProfile profile = DepreciationProfile.create(
+                asset(assetId, "OFFC", cost, "2026-05-12"),
+                straightLine(5, "0", true),
+                true,
+                period("2026-P05"),
+                THRESHOLD,
+                NOW);
+
+        Schedule schedule = profile.schedule();
+
+        assertEquals(period("2026-P05"), schedule.plannedEndPeriod().orElseThrow());
+        assertEquals(1, schedule.years().size());
+        Schedule.Year year = schedule.years().get(0);
+        assertEquals(2026, year.fiscalYear());
+        assertEquals(1, year.periods().size());
+        Schedule.Row row = year.periods().get(0);
+        assertEquals(period("2026-P05"), row.period());
+        assertEquals(new BigDecimal(cost), row.amount());
+        assertEquals(new BigDecimal("0.00"), row.netBookValue());
+        assertEquals(new BigDecimal(cost), year.depreciationInYear());
+        assertEquals(new BigDecimal("0.00"), year.netBookValueAtYearEnd());
+        Schedule.Segment segment = year.segments().get(0);
+        assertEquals(new BigDecimal(cost), segment.yearAmount());
+        assertEquals(new BigDecimal(cost), segment.periodAmount());
+        assertEquals(1, segment.periodsInSegment());
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} {1} at {2}: {3} a period, {4} in 2026, NBV {5}, ends {6}")
+    @CsvSource({
+        "FA-00140003, OFFC, 520.00, 5, 6.50, 52.00, 468.00, 2031-P06",
+        "FA-00140004, TOOL, 480.00, 4, 7.50, 60.00, 420.00, 2030-P06"
+    })
+    @DisplayName(
+            "DEP-EX-14, DEP-BR-097 an asset above the threshold or in a category not eligible follows the general rules (DEP-E02-S04 AC3, AC4)")
+    void anAssetNotLowValueFollowsTheGeneralRules_DEP_EX_14_DEP_BR_097(
+            String assetId,
+            String category,
+            String cost,
+            int life,
+            String period,
+            String inYear,
+            String nbv,
+            String end) {
+        DepreciationProfile profile = DepreciationProfile.create(
+                asset(assetId, category, cost, "2026-05-12"),
+                straightLine(life, "0", category.equals("OFFC")),
+                true,
+                period("2026-P05"),
+                THRESHOLD,
+                NOW);
+
+        Schedule schedule = profile.schedule();
+
+        Schedule.Year first = schedule.years().get(0);
+        assertEquals(8, first.periods().size());
+        assertEquals(new BigDecimal(period), first.periods().get(0).amount());
+        assertEquals(new BigDecimal(inYear), first.depreciationInYear());
+        assertEquals(new BigDecimal(nbv), first.netBookValueAtYearEnd());
+        assertEquals(period(end), schedule.plannedEndPeriod().orElseThrow());
+    }
+
+    @Test
+    @DisplayName(
+            "DEP-BR-098, DEP-BR-097 a profile keeps its decision: a profile not decided as low-value stays on the general rules, one decided keeps its single period (DEP-E02-S04 AC6, AC7)")
+    void theScheduleFollowsTheDecisionTakenAtCreation_DEP_BR_098_DEP_BR_097() {
+        DepreciationProfile general = DepreciationProfile.create(
+                asset("FA-00140003", "OFFC", "520.00", "2026-05-12"),
+                straightLine(5, "0", true),
+                true,
+                period("2026-P05"),
+                THRESHOLD,
+                NOW);
+        DepreciationProfile lowValue = DepreciationProfile.create(
+                asset("FA-00140001", "OFFC", "480.00", "2026-05-12"),
+                straightLine(5, "0", true),
+                true,
+                period("2026-P05"),
+                THRESHOLD,
+                NOW);
+
+        // The decision is read back from what was stored, as after a later change of the threshold or the category.
+        Schedule restoredGeneral = DepreciationProfile.restore(general.stored()).schedule();
+        Schedule restoredLowValue =
+                DepreciationProfile.restore(lowValue.stored()).schedule();
+
+        assertEquals(period("2031-P06"), restoredGeneral.plannedEndPeriod().orElseThrow());
+        assertEquals(new BigDecimal("468.00"), restoredGeneral.years().get(0).netBookValueAtYearEnd());
+        assertEquals(period("2026-P05"), restoredLowValue.plannedEndPeriod().orElseThrow());
+        assertEquals(1, restoredLowValue.years().size());
+    }
+
     @Test
     @DisplayName("DEP-BR-007 a declining-balance profile keeps the rate of its category version")
     void aDecliningBalanceProfileKeepsTheRate_DEP_BR_007() {

@@ -22,7 +22,8 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
     public enum MethodApplied {
         STRAIGHT_LINE,
         DECLINING_BALANCE,
-        STRAIGHT_LINE_AFTER_SWITCH
+        STRAIGHT_LINE_AFTER_SWITCH,
+        LOW_VALUE
     }
 
     /** Whether a period is posted, calculated or projected; every period is projected until a run has posted. */
@@ -146,6 +147,18 @@ public record Schedule(PeriodRef plannedEnd, List<Year> years) {
                     round(straight));
         };
         return calculate(base, cost, start, plannedEnd, decliningBalance);
+    }
+
+    /**
+     * The schedule of a low-value profile (DEP-BR-097): one period, the period of entry into service, bearing the whole
+     * cost. The half-year convention, the planned end period of the useful life and the allocation of the first-year
+     * amount do not apply (DEP-BR-027, DEP-BR-028, DEP-BR-030), so the segment is one period long and its year amount
+     * is the base itself. The residual value is zero, so the base is the cost.
+     */
+    static Schedule lowValue(BigDecimal base, BigDecimal cost, PeriodRef inServicePeriod) {
+        Method wholeCost = (firstYear, remaining, periods, remainingPeriods) ->
+                new Decision(remaining, MethodApplied.LOW_VALUE, false, null, null);
+        return calculate(base, cost, inServicePeriod, inServicePeriod, wholeCost);
     }
 
     private static final BigDecimal HALF_YEAR_PERCENT = BigDecimal.valueOf(200);
