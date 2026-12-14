@@ -4,6 +4,7 @@ import com.northwindlending.depreciationservice.domain.AuditEntry;
 import com.northwindlending.depreciationservice.domain.DepreciationProfile;
 import com.northwindlending.depreciationservice.domain.NoticeOutcome;
 import com.northwindlending.depreciationservice.domain.NoticeReason;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -67,10 +68,14 @@ final class ProfileAudit {
         values.put(
                 "residualValuePercentage",
                 profile.residualValuePercentage().map(Percentages::text).orElse(null));
-        values.put("residualValue", profile.residualValue().toPlainString());
+        values.put(
+                "residualValue",
+                profile.residualValue().map(BigDecimal::toPlainString).orElse(null));
         values.put("residualValueSetIndividually", profile.residualValueSetIndividually());
-        values.put("lowValueTreatment", profile.lowValueTreatment());
-        values.put("depreciableBase", profile.depreciableBase().toPlainString());
+        values.put("lowValueTreatment", profile.lowValueTreatment().orElse(null));
+        values.put(
+                "depreciableBase",
+                profile.depreciableBase().map(BigDecimal::toPlainString).orElse(null));
         values.put(
                 "plannedEndPeriod",
                 profile.plannedEndPeriod().map(Object::toString).orElse(null));

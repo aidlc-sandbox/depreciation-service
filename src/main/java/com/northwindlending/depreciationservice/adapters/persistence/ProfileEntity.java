@@ -66,16 +66,16 @@ public class ProfileEntity {
     @Column(name = "residual_value_percentage", precision = 5, scale = 2)
     BigDecimal residualValuePercentage;
 
-    @Column(name = "residual_value", nullable = false, precision = 17, scale = 2)
+    @Column(name = "residual_value", precision = 17, scale = 2)
     BigDecimal residualValue;
 
     @Column(name = "residual_value_set_individually", nullable = false)
     boolean residualValueSetIndividually;
 
-    @Column(name = "low_value_treatment", nullable = false)
-    boolean lowValueTreatment;
+    @Column(name = "low_value_treatment")
+    Boolean lowValueTreatment;
 
-    @Column(name = "depreciable_base", nullable = false, precision = 17, scale = 2)
+    @Column(name = "depreciable_base", precision = 17, scale = 2)
     BigDecimal depreciableBase;
 
     @Column(name = "planned_end_year")

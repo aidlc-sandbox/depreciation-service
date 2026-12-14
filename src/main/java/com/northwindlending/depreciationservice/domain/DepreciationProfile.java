@@ -40,7 +40,7 @@ public final class DepreciationProfile {
             BigDecimal residualValuePercentage,
             BigDecimal residualValue,
             boolean residualValueSetIndividually,
-            boolean lowValueTreatment,
+            Boolean lowValueTreatment,
             BigDecimal depreciableBase,
             PeriodRef plannedEndPeriod,
             ProfileState state,
@@ -85,12 +85,12 @@ public final class DepreciationProfile {
                 null,
                 null,
                 null,
-                // Assumption Q8: with no parameters the residual value is 0.00 and the depreciable base the whole cost,
-                // so the amounts are never absent; the story gives no residual value to a pending profile.
-                NOTHING,
+                // With no parameters there is no residual value, low-value treatment or depreciable base until the
+                // profile is resolved; the Contract leaves them absent (DEP-BR-008).
+                null,
                 false,
-                false,
-                notice.acquisitionCost(),
+                null,
+                null,
                 null,
                 ProfileState.PENDING,
                 false,
@@ -264,9 +264,9 @@ public final class DepreciationProfile {
         return Optional.ofNullable(values.residualValuePercentage());
     }
 
-    /** The residual value, with two decimals. */
-    public BigDecimal residualValue() {
-        return values.residualValue();
+    /** The residual value, with two decimals; empty while no parameters were valid (DEP-BR-008). */
+    public Optional<BigDecimal> residualValue() {
+        return Optional.ofNullable(values.residualValue());
     }
 
     /** Whether the accountant set the residual value individually (DEP-BR-011). */
@@ -274,14 +274,14 @@ public final class DepreciationProfile {
         return values.residualValueSetIndividually();
     }
 
-    /** The low-value treatment, decided once at creation (DEP-BR-098). */
-    public boolean lowValueTreatment() {
-        return values.lowValueTreatment();
+    /** The low-value treatment, decided once at creation (DEP-BR-098); empty while no parameters were valid. */
+    public Optional<Boolean> lowValueTreatment() {
+        return Optional.ofNullable(values.lowValueTreatment());
     }
 
     /** The acquisition cost less the residual value (DEP-BR-010). */
-    public BigDecimal depreciableBase() {
-        return values.depreciableBase();
+    public Optional<BigDecimal> depreciableBase() {
+        return Optional.ofNullable(values.depreciableBase());
     }
 
     /** The last period in which depreciation is planned; empty for a profile with no useful life. */
@@ -310,8 +310,8 @@ public final class DepreciationProfile {
     }
 
     /** The depreciable base less the accumulated depreciation (DEP-BR-013). */
-    public BigDecimal remainingDepreciableAmount() {
-        return values.depreciableBase().subtract(values.accumulatedDepreciation());
+    public Optional<BigDecimal> remainingDepreciableAmount() {
+        return depreciableBase().map(base -> base.subtract(values.accumulatedDepreciation()));
     }
 
     /** When the profile was created, in UTC (DEP-BR-123). */

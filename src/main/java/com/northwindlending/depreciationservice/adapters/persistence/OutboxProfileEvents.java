@@ -8,6 +8,7 @@ import com.northwindlending.devkit.eventenvelope.EventEnvelope;
 import com.northwindlending.devkit.eventenvelope.EventEnvelopeCodec;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
 import java.time.Clock;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -43,7 +44,7 @@ public class OutboxProfileEvents implements ProfileEvents {
             String depreciableBase,
             String inServicePeriod,
             String plannedEndPeriod,
-            boolean lowValueTreatment,
+            Boolean lowValueTreatment,
             String state,
             String currency) {}
 
@@ -70,12 +71,12 @@ public class OutboxProfileEvents implements ProfileEvents {
                 profile.method().map(Enum::name).orElse(null),
                 profile.usefulLife().orElse(null),
                 profile.decliningBalanceRate().map(Percentages::text).orElse(null),
-                profile.residualValue().toPlainString(),
+                profile.residualValue().map(BigDecimal::toPlainString).orElse(null),
                 profile.residualValueSetIndividually(),
-                profile.depreciableBase().toPlainString(),
+                profile.depreciableBase().map(BigDecimal::toPlainString).orElse(null),
                 profile.inServicePeriod().toString(),
                 profile.plannedEndPeriod().map(Object::toString).orElse(null),
-                profile.lowValueTreatment(),
+                profile.lowValueTreatment().orElse(null),
                 profile.state().name(),
                 profile.currency());
         // The envelope takes its time from the injected clock: the event occurred when the creation was recorded.

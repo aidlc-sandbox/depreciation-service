@@ -18,10 +18,12 @@ CREATE TABLE depreciation_profile (
     useful_life                     INTEGER       CHECK (useful_life BETWEEN 1 AND 50),
     declining_balance_rate          NUMERIC(5, 2) CHECK (declining_balance_rate > 0 AND declining_balance_rate <= 100),
     residual_value_percentage       NUMERIC(5, 2) CHECK (residual_value_percentage BETWEEN 0 AND 50),
-    residual_value                  NUMERIC(17, 2) NOT NULL CHECK (residual_value >= 0),
+    -- Residual value, low-value treatment and depreciable base are absent while the profile is PENDING for want of
+    -- category parameters (DEP-BR-008); they are set when it is resolved.
+    residual_value                  NUMERIC(17, 2) CHECK (residual_value >= 0),
     residual_value_set_individually BOOLEAN       NOT NULL,
-    low_value_treatment             BOOLEAN       NOT NULL,
-    depreciable_base                NUMERIC(17, 2) NOT NULL CHECK (depreciable_base >= 0),
+    low_value_treatment             BOOLEAN,
+    depreciable_base                NUMERIC(17, 2) CHECK (depreciable_base >= 0),
     planned_end_year                INTEGER,
     planned_end_period              INTEGER       CHECK (planned_end_period BETWEEN 1 AND 12),
     state                           VARCHAR(20)   NOT NULL CHECK (state IN
@@ -66,7 +68,10 @@ CREATE INDEX asset_notice_exception_list ON asset_notice (legal_entity_id, id) W
 CREATE INDEX asset_notice_held ON asset_notice (id) WHERE exception_status = 'HELD';
 
 -- The low-value threshold of DEP-BR-097: a system parameter with a valid-from date, valid for every legal entity and
--- eligible category, changed only by a migration reviewed in a pull request (DEP-AD-001, DEP-BR-099).
+-- eligible category. One row per value; a new value is a new row with a later valid-from date, added by a migration
+-- reviewed and approved in a pull request (DEP-AD-001, DEP-BR-099). The rows are the record of the threshold
+-- (SEC-013): the value, the valid-from date, who set it and when, in UTC. They are only added, never changed or
+-- deleted, and the deletion job never touches them (DEP-AD-011).
 CREATE TABLE low_value_threshold (
     valid_from DATE          PRIMARY KEY,
     amount     NUMERIC(17, 2) NOT NULL CHECK (amount >= 0),
@@ -74,7 +79,18 @@ CREATE TABLE low_value_threshold (
     set_at     TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
--- Assumption Q12: the threshold is a table row seeded here, with no audit record: DEP-AD-001 asks the migration for
--- one, but an audit record needs a legal entity and an object type the Contract does not have for a system parameter.
+CREATE FUNCTION refuse_change_of_low_value_threshold() RETURNS trigger AS $$
+BEGIN
+    RAISE EXCEPTION 'A row of the low-value threshold is never changed or deleted';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER low_value_threshold_append_only
+    BEFORE UPDATE OR DELETE ON low_value_threshold
+    FOR EACH ROW EXECUTE FUNCTION refuse_change_of_low_value_threshold();
+
+-- The threshold is seeded here with no audit record of DEP-AD-007: the row is its own record (DEP-AD-001).
+-- Assumption Q12: the threshold is a table row, not a configuration property, and the limit is inclusive: a cost of
+-- 500.00 is low value (DEP-BR-097). 500.00 from 2023-01-01 is the value the specification's examples use.
 INSERT INTO low_value_threshold (valid_from, amount, set_by, set_at)
 VALUES (DATE '2023-01-01', 500.00, 'migration V4__create_profiles', now());

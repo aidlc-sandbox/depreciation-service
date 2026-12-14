@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -62,7 +63,7 @@ class DepreciationProfileTest {
         assertEquals(new BigDecimal("12000.00"), profile.acquisitionCost());
         assertEquals(DepreciationMethod.SL, profile.method().orElseThrow());
         assertEquals(5, profile.usefulLife().orElseThrow());
-        assertEquals(new BigDecimal("0.00"), profile.residualValue());
+        assertEquals(new BigDecimal("0.00"), profile.residualValue().orElseThrow());
         assertEquals(period("2025-P03"), profile.inServicePeriod());
         assertEquals(period("2030-P06"), profile.plannedEndPeriod().orElseThrow());
         assertEquals(ProfileState.ACTIVE, profile.state());
@@ -87,8 +88,8 @@ class DepreciationProfileTest {
                 THRESHOLD,
                 NOW);
 
-        assertEquals(new BigDecimal(residual), profile.residualValue());
-        assertEquals(new BigDecimal(base), profile.depreciableBase());
+        assertEquals(new BigDecimal(residual), profile.residualValue().orElseThrow());
+        assertEquals(new BigDecimal(base), profile.depreciableBase().orElseThrow());
         assertFalse(profile.residualValueSetIndividually());
     }
 
@@ -106,7 +107,8 @@ class DepreciationProfileTest {
 
         assertEquals(new BigDecimal("0.00"), profile.accumulatedDepreciation());
         assertEquals(new BigDecimal("84333.30"), profile.netBookValue());
-        assertEquals(new BigDecimal("80116.63"), profile.remainingDepreciableAmount());
+        assertEquals(
+                new BigDecimal("80116.63"), profile.remainingDepreciableAmount().orElseThrow());
     }
 
     @Test
@@ -120,7 +122,10 @@ class DepreciationProfileTest {
         assertTrue(profile.method().isEmpty());
         assertTrue(profile.usefulLife().isEmpty());
         assertTrue(profile.plannedEndPeriod().isEmpty());
-        assertFalse(profile.lowValueTreatment());
+        assertTrue(profile.residualValue().isEmpty());
+        assertTrue(profile.depreciableBase().isEmpty());
+        assertTrue(profile.remainingDepreciableAmount().isEmpty());
+        assertTrue(profile.lowValueTreatment().isEmpty());
     }
 
     @Test
@@ -138,7 +143,7 @@ class DepreciationProfileTest {
         assertEquals(ProfileState.PENDING, profile.state());
         assertEquals(DepreciationMethod.SL, profile.method().orElseThrow());
         assertEquals(5, profile.usefulLife().orElseThrow());
-        assertTrue(profile.lowValueTreatment());
+        assertEquals(Optional.of(true), profile.lowValueTreatment());
     }
 
     @Test
@@ -172,7 +177,7 @@ class DepreciationProfileTest {
                 THRESHOLD,
                 NOW);
 
-        assertEquals(new BigDecimal("0.00"), profile.depreciableBase());
+        assertEquals(new BigDecimal("0.00"), profile.depreciableBase().orElseThrow());
         assertEquals(ProfileState.FULLY_DEPRECIATED, profile.state());
     }
 
@@ -189,7 +194,7 @@ class DepreciationProfileTest {
                 NOW);
 
         assertEquals(ProfileState.FULLY_DEPRECIATED, profile.state());
-        assertFalse(profile.lowValueTreatment());
+        assertEquals(Optional.of(false), profile.lowValueTreatment());
     }
 
     @Test
@@ -227,8 +232,8 @@ class DepreciationProfileTest {
                 THRESHOLD,
                 NOW);
 
-        assertEquals(lowValue, profile.lowValueTreatment());
-        assertEquals(new BigDecimal("0.00"), profile.residualValue());
+        assertEquals(Optional.of(lowValue), profile.lowValueTreatment());
+        assertEquals(new BigDecimal("0.00"), profile.residualValue().orElseThrow());
         assertEquals(period(plannedEnd), profile.plannedEndPeriod().orElseThrow());
         assertEquals(ProfileState.ACTIVE, profile.state());
     }
@@ -247,7 +252,7 @@ class DepreciationProfileTest {
 
         DepreciationProfile restored = DepreciationProfile.restore(created.stored());
 
-        assertTrue(restored.lowValueTreatment());
+        assertEquals(Optional.of(true), restored.lowValueTreatment());
         assertEquals(period("2026-P05"), restored.plannedEndPeriod().orElseThrow());
     }
 

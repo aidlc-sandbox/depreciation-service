@@ -149,7 +149,11 @@ class AssetCapitalisedIT {
                 .body("state", equalTo("PENDING"))
                 .body("$", not(hasKey("method")))
                 .body("$", not(hasKey("usefulLife")))
-                .body("$", not(hasKey("plannedEndPeriod")));
+                .body("$", not(hasKey("plannedEndPeriod")))
+                .body("$", not(hasKey("residualValue")))
+                .body("$", not(hasKey("depreciableBase")))
+                .body("$", not(hasKey("remainingDepreciableAmount")))
+                .body("$", not(hasKey("lowValueTreatment")));
 
         as(TestTokens.ACCOUNTANT, LE_WITHOUT_PARAMETERS)
                 .queryParam("legalEntityId", LE_WITHOUT_PARAMETERS)
