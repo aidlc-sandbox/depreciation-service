@@ -314,6 +314,28 @@ public final class DepreciationProfile {
         return depreciableBase().map(base -> base.subtract(values.accumulatedDepreciation()));
     }
 
+    /**
+     * The schedule of the profile (DEP-3.2): the periods from the in-service period to the planned end period. A
+     * profile that is {@code PENDING} or {@code NOT_DEPRECIATED} has no periods (DEP-BR-015).
+     */
+    public Schedule schedule() {
+        PeriodRef plannedEnd = values.plannedEndPeriod();
+        boolean noPeriods = values.state() == ProfileState.PENDING || values.state() == ProfileState.NOT_DEPRECIATED;
+        // Assumption Q1: the declining-balance method (DEP-E02-S03) and the low-value treatment (DEP-E02-S04) are other
+        // stories, so a profile of either has no periods yet rather than periods that would be wrong.
+        boolean otherStory =
+                values.method() != DepreciationMethod.SL || Boolean.TRUE.equals(values.lowValueTreatment());
+        if (noPeriods || otherStory || plannedEnd == null) {
+            return Schedule.withoutPeriods(plannedEnd);
+        }
+        return Schedule.straightLine(
+                values.depreciableBase(),
+                values.acquisitionCost(),
+                values.usefulLife(),
+                values.inServicePeriod(),
+                plannedEnd);
+    }
+
     /** When the profile was created, in UTC (DEP-BR-123). */
     public Instant createdAt() {
         return values.createdAt();
